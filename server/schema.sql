@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS users (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name varchar(60) NOT NULL CHECK(char_length(name)>=20), email varchar(254) UNIQUE NOT NULL, password_hash text NOT NULL, address varchar(400) NOT NULL, role text NOT NULL CHECK(role IN ('ADMIN','USER','STORE_OWNER')));
+CREATE TABLE IF NOT EXISTS stores (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name varchar(60) NOT NULL CHECK(char_length(name)>=20), email varchar(254) UNIQUE NOT NULL, address varchar(400) NOT NULL, owner_id integer UNIQUE NOT NULL REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS ratings (user_id integer REFERENCES users(id) ON DELETE CASCADE, store_id integer REFERENCES stores(id) ON DELETE CASCADE, rating integer NOT NULL CHECK(rating BETWEEN 1 AND 5), updated_at timestamptz DEFAULT now(), PRIMARY KEY(user_id,store_id));
+CREATE INDEX IF NOT EXISTS ratings_store_idx ON ratings(store_id);
